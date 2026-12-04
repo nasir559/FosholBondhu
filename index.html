@@ -55,10 +55,12 @@
         </ul>
       </div>
       <div class="auth-main">
-        <div class="segmented auth-tabs" role="tablist">
-          <button type="button" class="selected" data-auth-mode="login" aria-pressed="true">Sign in</button>
-          <button type="button" data-auth-mode="register" aria-pressed="false">Register</button>
+          <div class="segmented auth-tabs"
+          role="tablist">
+          <button type="button" class="selected" data-action="auth-mode" data-mode="login" aria-pressed="true">Sign in</button>
+          <button type="button" data-action="auth-mode" data-mode="register" aria-pressed="false">Register</button>
         </div>
+
         <h2 id="auth-heading">Welcome back</h2>
         <p class="auth-sub" id="auth-subtitle">Sign in with your Gmail address to open your farm dashboard.</p>
         <form id="auth-form" data-mode="login" novalidate>

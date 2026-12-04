@@ -2,6 +2,55 @@
 
 // Browser-only proposal. There are no hardware connections or external API calls.
 const KEY = 'fosholbondhu-demo-v1';
+// Storage keys for saved accounts and the currently logged-in user
+const AUTH_KEY = 'fosholbondhu-auth-v1';
+const USERS_KEY = 'fosholbondhu-users-v1';
+
+// Read and write the list of registered users
+function getUsers() {
+  try {
+    return JSON.parse(localStorage.getItem(USERS_KEY)) || [];
+  } catch {
+    return [];
+  }
+}
+
+function saveUsers(usersList) {
+  try {
+    localStorage.setItem(USERS_KEY, JSON.stringify(usersList));
+  } catch {}
+}
+
+// Read, save, and remove the current logged-in session
+function getUser() {
+  try {
+    return JSON.parse(localStorage.getItem(AUTH_KEY));
+  } catch {
+    return null;
+  }
+}
+
+function setUser(user) {
+  try {
+    localStorage.setItem(AUTH_KEY, JSON.stringify(user));
+  } catch {}
+}
+
+function clearUser() {
+  try {
+    localStorage.removeItem(AUTH_KEY);
+  } catch {}
+}
+
+// Create 2-letter initials from the farm name or Gmail (e.g. "Nasir's farm" -> "NF")
+function initialsOf(name, email) {
+  const source = (name || email || 'FB').trim();
+  const words = source.split(/[\s@._-]+/);
+  const firstTwo = words.slice(0, 2);
+  const letters = firstTwo.map(word => (word[0] || '').toUpperCase()).join('');
+  return letters || 'FB';
+}
+
 const TZ = 'Asia/Dhaka';
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const PAGES = { overview: 'Overview', cameras: 'Cameras', control: 'Pest control', schedules: 'Schedules', animals: 'Animal guard', reports: 'Pest reports' };
@@ -181,6 +230,33 @@ function reportsPage() {
   const peak=events.length?timeLabel(`${String(hours[0].hour).padStart(2,'0')}:00`):'—';
   return `${heading('TURN OBSERVATIONS INTO INSIGHT','Know your field a little better.','Discover activity patterns, common pests, and the story behind the numbers.',button('Export CSV','export','secondary','download'),'reports-heading')}<div class="toolbar"><div class="report-filters"><select class="select-compact" id="report-period" aria-label="Report date range"><option value="7" ${reportDays===7?'selected':''}>Last 7 days</option><option value="30" ${reportDays===30?'selected':''}>Last 30 days</option></select><select class="select-compact" id="report-camera" aria-label="Filter report by camera"><option value="all">All cameras (including removed)</option>${cameraOptions(reportCamera)}</select></div><span class="list-caption">${icon('info')}Sample & simulated events</span></div><section class="metrics">${metric('Detection events',events.length,'Repeat sightings can be included','bug')}${metric('Harmful classifications',harmful,`${events.length?Math.round(harmful/events.length*100):0}% of selected events`,'shield')}${metric('Most active hour',peak,'BST · Highest number of events','clock')}${metric('Categories observed',counts.filter(c=>c.count>0).length,'Includes beneficial insects','chart')}</section><div class="report-grid"><section class="panel"><h2>Activity through the day</h2><p class="panel-subtitle">Events grouped by time across the selected period.</p>${legend}${chart(events)}<p class="report-explainer">Three-hour intervals · Asia/Dhaka. Counts are observations, not a measured pest population.</p></section><section class="panel"><h2>Who’s visiting your field?</h2><p class="panel-subtitle">Categories ranked by detection events.</p><div class="spaced">${counts.map(c=>`<div class="category-row"><span>${c.category}</span><div class="category-bar"><span style="width:${counts[0].count?c.count/counts[0].count*100:0}%"></span></div><span>${c.count}</span></div>`).join('')}</div><p class="report-explainer">Ladybird beetles are beneficial in this demo. All classifications are illustrative.</p></section></div><section class="panel"><div class="panel-heading"><div><h2>Detection log</h2><p class="panel-subtitle">Latest ${Math.min(events.length,30)} of ${events.length} events. Export for the full list.</p></div>${button('Simulate detection','simulate-pest','secondary')}</div><div class="table-wrap"><table><thead><tr><th>Pest category</th><th>Camera</th><th>Time (BST)</th><th>Classification</th><th>Demo confidence</th></tr></thead><tbody>${[...events].sort((a,b)=>new Date(b.at)-new Date(a.at)).slice(0,30).map(e=>`<tr><td><strong>${esc(e.category)}</strong></td><td>${esc(cameraName(e.cameraId))}</td><td>${clock(e.at)}<small>${dateLabel(e.at)}</small></td><td><span class="tag ${e.harmful?'amber':''}">${e.harmful?'Harmful':'Beneficial'}</span></td><td>${e.confidence}%</td></tr>`).join('')||'<tr><td colspan="5" class="empty-cell">No events match these filters.</td></tr>'}</tbody></table></div></section>`;
 }
+// Show the login screen if logged out, or show the dashboard and update profile labels if logged in
+function syncAuth() {
+  const user = getUser();
+  const authView = document.querySelector('#auth-view');
+  const appView = document.querySelector('#app-view');
+
+  // If no user is logged in, show the landing/login page and hide the dashboard
+  if (!user) {
+    authView.hidden = false;
+    appView.hidden = true;
+    document.title = 'Sign in · FosholBondhu';
+    return false;
+  }
+
+  // If logged in, hide the login page and show the dashboard
+  authView.hidden = true;
+  appView.hidden = false;
+
+  // Fill in the user's initials, farm name, and Gmail in the sidebar and topbar
+  const initials = initialsOf(user.farmName, user.email);
+  document.querySelector('#sidebar-avatar').textContent = initials;
+  document.querySelector('#topbar-avatar').textContent = initials;
+  document.querySelector('#sidebar-farm').textContent = user.farmName || 'My farm';
+  document.querySelector('#sidebar-email').textContent = user.email;
+
+  return true;
+}
 
 function render() {
   const requested=location.hash.slice(1)||'overview';
@@ -256,6 +332,38 @@ function about() {
   selectedCamera=null;
   openModal('A friend to your harvest.',`<div class="modal-copy"><p><strong>FosholBondhu</strong> is a website proposal for monitoring pests, managing crop protection, and understanding field activity.</p><p>This prototype uses illustrated camera scenes and generated sample observations. Manual control, schedules, and animal responses are demonstrations. <strong>No camera, AI model, or physical device is connected.</strong></p><p>Changes are saved in this browser. Schedules do not execute automatically or after you close the page. Hardware integration is a future project phase.</p></div><div class="about-features">${[['camera','Camera management'],['bug','Manual pest control'],['clock','Multiple schedules'],['shield','Animal guard'],['chart','Pest activity reports'],['download','CSV export']].map(([i,label])=>`<span>${icon(i)}${label}</span>`).join('')}</div><div class="form-actions"><button class="button button-primary" data-action="close-modal">Explore the demo ${icon('arrow')}</button></div><button class="reset-button" data-action="reset-demo">Reset to original demo data</button>`);
 }
+// Open the user profile & logout modal when clicking the avatar or sidebar profile
+function userSection() {
+  const user = getUser();
+  if (!user) return;
+
+  selectedCamera = null;
+  const initials = esc(initialsOf(user.farmName, user.email));
+  const farmName = esc(user.farmName || 'My farm');
+  const email = esc(user.email);
+
+  openModal('Account & workspace', `
+    <div class="user-card">
+      <span class="user-avatar-lg">${initials}</span>
+      <div>
+        <strong>${farmName}</strong>
+        <span>${email}</span>
+      </div>
+    </div>
+    <form id="profile-form">
+      <div class="form-field">
+        <label for="profile-farm">Farm / workspace name</label>
+        <input id="profile-farm" name="farmName" maxlength="40" value="${esc(user.farmName || '')}" required>
+      </div>
+      <p class="modal-error" id="form-error"></p>
+      <div class="form-actions">
+        <button class="button button-secondary" type="button" data-action="logout">${icon('logout')}Log out</button>
+        <button class="button button-primary" type="submit">${icon('check')}Save profile</button>
+      </div>
+    </form>
+  `);
+}
+
 function csvCell(value) {
   let text=String(value);if(/^[=+\-@\t\r]/.test(text))text=`'${text}`;
   return `"${text.replace(/"/g,'""')}"`;
@@ -270,9 +378,42 @@ function exportReport() {
 
 document.addEventListener('click',event=>{
   const target=event.target.closest('[data-action]');if(!target||target.disabled)return;
-  const {action,id,key,filter}=target.dataset;
+  const {action,id,key,filter,mode}=target.dataset;
   switch(action){
     case 'about':about();break;
+        case 'user-menu':
+      userSection();
+      break;
+          case 'auth-mode': {
+      const isRegister = mode === 'register';
+      const form = document.querySelector('#auth-form');
+      form.dataset.mode = mode;
+
+      document.querySelectorAll('[data-action="auth-mode"]').forEach(tab => {
+        const isActive = tab.dataset.mode === mode;
+        tab.classList.toggle('selected', isActive);
+        tab.setAttribute('aria-pressed', String(isActive));
+      });
+
+      document.querySelector('#auth-name-wrap').hidden = !isRegister;
+      document.querySelector('#auth-heading').textContent = isRegister ? 'Create your farm account' : 'Welcome back';
+      document.querySelector('#auth-subtitle').textContent = isRegister
+        ? 'Register with your Gmail to set up your workspace.'
+        : 'Sign in with your Gmail address to open your farm dashboard.';
+      document.querySelector('#auth-submit').textContent = isRegister ? 'Create account' : 'Sign in to workspace';
+      document.querySelector('#auth-error').textContent = '';
+      break;
+    }
+
+
+    case 'logout':
+      clearUser();
+      closeModal();
+      location.hash = '#overview';
+      syncAuth();
+      toast('Signed out of your workspace.');
+      break;
+
     case 'close-modal':closeModal();break;
     case 'add-camera':cameraForm();break;
     case 'edit-camera':cameraForm(id);break;
@@ -311,8 +452,90 @@ document.addEventListener('click',event=>{
 });
 document.addEventListener('submit',event=>{
   const form=event.target;
-  if(!['camera-form','schedule-form','control-form','animal-form'].includes(form.id))return;
+    const allowedForms = ['camera-form', 'schedule-form', 'control-form', 'animal-form', 'auth-form', 'profile-form'];
+  if (!allowedForms.includes(form.id)) return;
   event.preventDefault();const data=new FormData(form);
+    // 1. Handle Sign In and Registration
+  if (form.id === 'auth-form') {
+    const mode = form.dataset.mode || 'login';
+    const email = data.get('email').trim().toLowerCase();
+    const password = data.get('password');
+    const farmName = data.get('farmName')?.trim() || email.split('@')[0];
+    const errorBox = document.querySelector('#auth-error');
+
+    // Validate Gmail format and password length
+    if (!/^[^\s@]+@gmail\.com$/.test(email)) {
+      errorBox.textContent = 'Please enter a valid @gmail.com address.';
+      return;
+    }
+    if (!password || password.length < 6) {
+      errorBox.textContent = 'Password must be at least 6 characters.';
+      return;
+    }
+
+    const users = getUsers();
+    const existingUser = users.find(u => u.email === email);
+
+    if (mode === 'register') {
+      if (existingUser) {
+        errorBox.textContent = 'This Gmail is already registered. Switch to Sign in.';
+        return;
+      }
+      // Save new user and start session
+      users.push({ email, password, farmName });
+      saveUsers(users);
+      setUser({ email, farmName });
+      toast(`Account created. Welcome, ${farmName}!`);
+    } else {
+      if (!existingUser) {
+        errorBox.textContent = 'No account found for this Gmail. Please register first.';
+        return;
+      }
+      if (existingUser.password !== password) {
+        errorBox.textContent = 'Incorrect password. Try again.';
+        return;
+      }
+      // Start session for existing user
+      setUser({ email: existingUser.email, farmName: existingUser.farmName });
+      toast(`Welcome back, ${existingUser.farmName}!`);
+    }
+
+    errorBox.textContent = '';
+    form.reset();
+    syncAuth();
+    render();
+    return;
+  }
+
+  // 2. Handle Farm / Workspace Name Update inside the User Section
+  if (form.id === 'profile-form') {
+    const newFarmName = data.get('farmName').trim();
+    if (!newFarmName) {
+      formError('Enter a farm or workspace name.');
+      return;
+    }
+
+    const currentUser = getUser();
+    if (currentUser) {
+      // Update active session
+      currentUser.farmName = newFarmName;
+      setUser(currentUser);
+
+      // Update saved account record
+      const users = getUsers();
+      const savedAccount = users.find(u => u.email === currentUser.email);
+      if (savedAccount) {
+        savedAccount.farmName = newFarmName;
+        saveUsers(users);
+      }
+
+      syncAuth();
+      closeModal();
+      toast('Profile updated.');
+    }
+    return;
+  }
+
   if(form.id==='camera-form'){
     const name=data.get('name').trim(),zone=data.get('zone').trim();
     if(!name||!zone){formError('Please enter a camera name and field location.');return;}
@@ -341,6 +564,8 @@ document.addEventListener('submit',event=>{
     const response=!state.guard.enabled?'Recorded only · Guard paused':cooldown?'Recorded only · Cooldown active':methods.length?`${methods.join(' + ')} (simulated)`:'Recorded only · No deterrents enabled';
     state.animals.push({id:uid(),at:new Date().toISOString(),cameraId:c.id,category:data.get('category'),response,responded});
     save();render();toast(`Demo animal detection: ${response}.`);
+
+
   }
 });
 document.addEventListener('change',event=>{
@@ -362,5 +587,5 @@ window.addEventListener('hashchange',()=>{closeMenu();render();window.scrollTo({
 // Reloading ends a simulation; a saved history record must not look live.
 let recovered=false;for(const action of state.actions)if(action.status==='Running'){action.status='Interrupted';recovered=true;}
 if(recovered)save();
-render();
+if (syncAuth()) render();
 if(storageWarning)toast('Browser storage is unavailable. This demo works for the current session.');
