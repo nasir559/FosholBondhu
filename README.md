@@ -1,87 +1,76 @@
-FosholBondhu · Smart Crop Protection Dashboard
+<div align="center">
 
-Your field. Our focus.FosholBondhu is an interactive, zero-dependency web application prototype designed to help farmers monitor field cameras, manage automated pest and animal deterrence, schedule crop care routines, and analyze pest activity trends in one calm workspace.
+<!-- Custom SVG Brand Emblem matching FosholBondhu's Forest Green & Lime aesthetic --> <svg width="72" height="72" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"> <rect width="40" height="40" rx="12" fill="#173d30"/> <path d="M11 13c15-4 23 2 16 12-8 8-18-1-16-12Z" fill="#c5dc9c"/> <path d="m13 28 12-12" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/> </svg>
 
-✨ Features
+🌿 FosholBondhu
 
-Account & Workspace Management: Local Gmail sign-in and registration with customizable farm/workspace profiles.
+Your field. Our focus.
 
-Overview Dashboard: At-a-glance metrics for active cameras, daily pest detections, harmful vs. beneficial insect counts, and upcoming care routines.
+A calm, intelligent crop-protection workspace built to give farmers peace of mind and healthier harvests.
 
-Camera Network: Simulated live-style field previews (Rice paddy, Vegetable patch, Field entrance) with pause/resume monitoring and instant pest detection simulation.
+<p> <img src="https://img.shields.io/badge/HTML5-Semantic-173d30?style=for-the-badge&logo=html5&logoColor=c5dc9c" alt="HTML5" /> <img src="https://img.shields.io/badge/CSS3-Responsive_Grid-224f3c?style=for-the-badge&logo=css3&logoColor=c5dc9c" alt="CSS3" /> <img src="https://img.shields.io/badge/JavaScript-Zero_Dependencies-173d30?style=for-the-badge&logo=javascript&logoColor=c5dc9c" alt="JavaScript" /> <img src="https://img.shields.io/badge/Timezone-BST_(UTC+6)-446452?style=for-the-badge" alt="Bangladesh Standard Time" /> </p>
 
-Manual Pest Control: Interactive simulation of field devices (Light trap and Targeted sprayer) with live countdown timers and action history logs.
+Explore Features • Run Locally in 30 Seconds • Interactive Demo Tips
 
-Automated Schedules: Create, edit, toggle, and simulate repeatable crop care schedules tailored to Bangladesh Standard Time (Asia/Dhaka, UTC+6).
+</div>
 
-Animal Guard: Boundary deterrence settings (sound, light, and cooldown timers) with simulated boundary detection flows.
+🌱 Why FosholBondhu?
 
-Pest Reports & CSV Export: Filterable 7-day and 30-day activity charts, pest category breakdowns, and one-click CSV report downloads.
+Farming is hard enough without noisy, complicated software. FosholBondhu ("Friend of the Harvest") brings field monitoring, automated pest deterrence, boundary animal protection, and crop insights together into one serene, easy-to-read dashboard.
 
-Offline-First Prototype: Runs 100% in the browser using localStorage—no backend server, database, or external API keys required.
+100% Browser-Native Prototype: No servers to spin up, no databases to configure, and no API keys required. Just open the page and watch your digital farm come to life.
 
-🛠️ Tech Stack
+✨ What Makes FosholBondhu Special?
 
-HTML5 (Semantic markup & inline SVG icon sprite system)
+<table> <tr> <td width="50%" valign="top"> <h3>📷 Live-Style Field Cameras</h3> Monitor your <strong>North Paddy Field</strong>, <strong>East Vegetable Patch</strong>, and <strong>South Gate</strong> with custom illustrated scenes, live BST clocks, and one-click simulated pest detections. </td> <td width="50%" valign="top"> <h3>🪲 Smart Pest Control & Schedules</h3> Trigger <strong>Light Traps</strong> or <strong>Targeted Sprayers</strong> on demand, or build repeatable weekly care routines tailored to Bangladesh Standard Time. </td> </tr> <tr> <td width="50%" valign="top"> <h3>🛡️ Gentle Animal Guard</h3> Protect field boundaries from wandering cattle, goats, or deer using configurable <strong>sound and light deterrents</strong> with smart cooldown timers. </td> <td width="50%" valign="top"> <h3>📊 Insightful Reports & CSV Export</h3> Spot peak activity hours, separate harmful pests from beneficial insects (like ladybird beetles), and export clean <strong>CSV reports</strong> in a single click. </td> </tr> </table>
 
-CSS3 (Custom properties, CSS Grid/Flexbox, responsive breakpoints)
+🚀 Run It Locally in 30 Seconds
 
-Vanilla JavaScript (ES6+) (Client-side routing, state management, localStorage persistence, and dynamic SVG charts)
+Want to try FosholBondhu on your own machine? Choose whichever path feels easiest:
 
-🚀 Getting Started (Run Locally)
+⚡ Option A: Download & Double-Click (Zero Setup)
 
-Because FosholBondhu uses pure HTML, CSS, and JavaScript with no build tools or external dependencies, you can run it locally in under a minute.
+Scroll up and click the green <> Code button at the top of this page.
 
-Option 1: Clone with Git
+Click Download ZIP and unzip the folder anywhere on your computer.
 
-Open your terminal or command prompt and clone this repository:
+Double-click index.html — it opens straight in Chrome, Edge, Firefox, or Safari!
 
+💻 Option B: Clone with Git
+
+# 1. Clone the repository
 git clone https://github.com/<your-username>/FosholBondhu.git
 
-Navigate into the project folder:
-
+# 2. Enter the project folder
 cd FosholBondhu
 
-Open index.html (or index_2.html) directly in your web browser, or launch it using a local development server (see Running with a Local Server below).
+# 3. Open in your default browser (Windows PowerShell)
+start index.html
 
-Option 2: Download as a ZIP
+<details> <summary><b>🔌 Want a live-reloading local server? (VS Code / Python)</b></summary> <br>
 
-Click the green <> Code button at the top of this GitHub repository page.
+VS Code Live Server: Open the folder in VS Code, right-click index.html, and choose Open with Live Server.
 
-Select Download ZIP.
+Python One-Liner: Run python -m http.server 8000 in the project directory, then visit http://localhost:8000.
 
-Extract the downloaded ZIP folder to your computer.
+</details>
 
-Double-click index.html (or index_2.html) to open the application in Chrome, Edge, Firefox, or Safari.
+🎮 Tips for Exploring the Demo
 
-Running with a Local Server (Recommended)
+Once you open the app, try these quick interactions to see everything in action:
 
-If you use VS Code:
+Create Your Farm Profile: On the welcome screen, switch to Register, enter any @gmail.com address (e.g. nasir@gmail.com), pick a password (6+ characters), and name your farm.
 
-Open the extracted FosholBondhu folder in VS Code.
+Simulate a Pest Sighting: Open Cameras, click any field preview, and hit Demo detection to watch the charts and activity feed update immediately.
 
-Install the Live Server extension (by Ritwick Dey).
+Test Presentation Speed: In Pest control or Schedules, start a device action — 1 simulated minute runs in 1 real second so you never have to wait around during a demo!
 
-Right-click index.html and select Open with Live Server.
+Fresh Start Anytime: Need to reset your changes? Click About this prototype in the bottom-left sidebar and select Reset to original demo data.
 
-Alternatively, if you have Python installed:
-
-python -m http.server 8000
-
-Then visit http://localhost:8000 in your browser.
-
-📁 Project Structure
+🗂️ Inside the Project
 
 FosholBondhu/
-├── index.html    # Main HTML structure, SVG icon library, auth screen, and dashboard shell
-├── styles.css    # Complete responsive stylesheet, theme variables, and animations
-├── app.js        # Application state, simulated data, routing, modals, and event handlers
-└── README.md     # Project documentation and setup instructions
-
-💡 Usage Notes
-
-Signing In: On the landing screen, click Register and enter any valid @gmail.com address (e.g., farmer@gmail.com) and a password of at least 6 characters to create a local workspace.
-
-Presentation Speed: In Pest control and Schedules, simulated device durations are compressed so that 1 selected minute = 1 real second for quick demonstrations.
-
-Resetting Data: Click About this prototype in the bottom-left sidebar and select Reset to original demo data at any time to restore the initial sample detections and cameras.
+├── 📄 index.html    → App shell, login gatekeeper, and inline SVG icon sprite
+├── 🎨 styles.css    → Forest-green & paper theme, responsive layouts, and animations
+├── ⚙️ app.js        → State engine, simulated field data, SVG charts, and routing
+└── 📖 README.md     → You are reading it!
