@@ -28,13 +28,18 @@ Farming is hard enough without noisy, complicated software. FosholBondhu ("Frien
 
 Want to try FosholBondhu on your own machine? Choose whichever path feels easiest:
 
-⚡ Option A: Download & Double-Click (Zero Setup)
+> [!TIP]
+> ### ⭐ Option A: Run with a Local Server *(Recommended)*
+> Use any lightweight local server below so ES modules, local storage, and routing behave cleanly.
+>
+> | Method | Command / Action | Best For |
+> | :--- | :--- | :--- |
+> | **VS Code** | Right-click `index.html` → **Open with Live Server** *(via Live Server extension)* | Fastest 1-click setup |
+> | **Python 3** | `python -m http.server 5500` | No extensions needed |
+> | **Node.js** | `npx serve .` | Node/npm workflows |
+>
+> Once started, open **`http://localhost:5500`** *(or the port printed in your terminal)* in your browser.
 
-Scroll up and click the green <> Code button at the top of this page.
-
-Click Download ZIP and unzip the folder anywhere on your computer.
-
-Double-click index.html — it opens straight in Chrome, Edge, Firefox, or Safari!
 
 💻 Option B: Clone with Git
 
